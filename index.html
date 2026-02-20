@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dancing Golden Retrievers!</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #0a0005;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Courier New', monospace;
+      overflow: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 60%, rgba(255, 120, 0, 0.07) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 60%, rgba(220, 160, 0, 0.07) 0%, transparent 55%);
+      animation: discoLights 2.5s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes discoLights {
+      0%   { opacity: 0.6; }
+      100% { opacity: 1.4; }
+    }
+
+    h1 {
+      color: #ffd700;
+      font-size: 2.8em;
+      letter-spacing: 6px;
+      text-shadow: 0 0 12px #ff8c00, 0 0 28px #ff6600, 0 0 50px #ff3300;
+      animation: titleGlow 1.2s ease-in-out infinite alternate;
+      margin-bottom: 8px;
+    }
+
+    @keyframes titleGlow {
+      from { text-shadow: 0 0 10px #ff8c00, 0 0 20px #ff6600; }
+      to   { text-shadow: 0 0 24px #ffd700, 0 0 50px #ff8c00, 0 0 80px #ff4400; }
+    }
+
+    .subtitle {
+      color: #ff9922;
+      font-size: 1em;
+      letter-spacing: 10px;
+      margin-bottom: 48px;
+      animation: subtitlePulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes subtitlePulse {
+      0%, 100% { opacity: 0.5; }
+      50%       { opacity: 1; }
+    }
+
+    .stage {
+      display: flex;
+      gap: 48px;
+      align-items: flex-end;
+      position: relative;
+      z-index: 1;
+    }
+
+    .dog-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dog {
+      white-space: pre;
+      font-size: 15px;
+      line-height: 1.35;
+      color: #d4920f;
+      text-shadow: 0 0 8px #ff8c00, 0 0 18px #cc5500;
+    }
+
+    .paw { font-size: 1.1em; animation: pawPulse 0.6s ease-in-out infinite; }
+    @keyframes pawPulse {
+      0%, 100% { transform: scale(1); opacity: 0.6; }
+      50%       { transform: scale(1.4); opacity: 1; }
+    }
+
+    /* Five distinct dance animations */
+    .da { animation: danceA 0.6s ease-in-out infinite; }
+    .db { animation: danceB 0.6s ease-in-out infinite 0.12s; }
+    .dc { animation: danceC 0.6s ease-in-out infinite 0.24s; }
+    .dd { animation: danceB 0.6s ease-in-out infinite 0.36s; }
+    .de { animation: danceA 0.6s ease-in-out infinite 0.48s; }
+
+    @keyframes danceA {
+      0%, 100% { transform: translateY(0)   rotate(-5deg); }
+      50%       { transform: translateY(-28px) rotate(5deg); }
+    }
+    @keyframes danceB {
+      0%, 100% { transform: translateY(-14px) rotate(5deg); }
+      50%       { transform: translateY(14px)  rotate(-5deg); }
+    }
+    @keyframes danceC {
+      0%, 100% { transform: translateY(0)   scale(1.08) rotate(3deg); }
+      50%       { transform: translateY(-32px) scale(0.92) rotate(-3deg); }
+    }
+
+    .floor {
+      width: 700px;
+      height: 4px;
+      margin-top: 18px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, transparent, #ffd700, #ff8c00, #ffd700, transparent);
+      animation: floorPulse 0.6s ease-in-out infinite;
+    }
+    @keyframes floorPulse {
+      0%, 100% { box-shadow: 0 0 10px #ff8c00; opacity: 0.7; }
+      50%       { box-shadow: 0 0 35px #ffd700, 0 0 70px #ff6600; opacity: 1; }
+    }
+
+    .notes-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .note {
+      position: absolute;
+      animation: floatUp linear infinite;
+      opacity: 0;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(0)      rotate(0deg);   opacity: 0; }
+      10%  { opacity: 0.85; }
+      90%  { opacity: 0.85; }
+      100% { transform: translateY(-90vh) rotate(360deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <h1>GOLDEN DISCO</h1>
+  <div class="subtitle">&#9834; SHAKE YOUR PAWS &#9834;</div>
+
+  <div class="notes-layer" id="notes"></div>
+
+  <div class="stage" id="stage"></div>
+
+  <div class="floor"></div>
+
+  <script>
+    // Two ASCII frames — cycle gives a simple dance-step illusion
+    const frames = [
+`  / \\__
+ (    @\\___
+ /         O
+/   (_____/
+/_____/   U
+  ||    ||`,
+
+`    / \\__
+   (    @\\___
+   /         O
+  /   (_____/
+ /\\__/    U
+/    \\     `,
+    ];
+
+    const danceClasses = ['da', 'db', 'dc', 'dd', 'de'];
+    const numDogs = 5;
+    const stage = document.getElementById('stage');
+    const dogEls = [];
+
+    for (let i = 0; i < numDogs; i++) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'dog-wrapper';
+
+      const pre = document.createElement('pre');
+      pre.className = `dog ${danceClasses[i]}`;
+      pre.textContent = frames[0];
+
+      const paw = document.createElement('div');
+      paw.className = 'paw';
+      paw.textContent = '\uD83D\uDC3E';
+      paw.style.animationDelay = `${i * 0.12}s`;
+
+      wrapper.appendChild(pre);
+      wrapper.appendChild(paw);
+      stage.appendChild(wrapper);
+      dogEls.push(pre);
+    }
+
+    // Cycle frames — each dog is offset by one frame so they look syncopated
+    let tick = 0;
+    setInterval(() => {
+      tick++;
+      dogEls.forEach((el, i) => {
+        el.textContent = frames[(tick + i) % frames.length];
+      });
+    }, 220);
+
+    // Floating music notes
+    const noteSymbols = ['\u266A', '\u266B', '\u266C', '\u266D', '\uD83C\uDFB5', '\uD83C\uDFB6'];
+    const noteColors  = ['#ffd700', '#ff9922', '#ffcc44', '#ffaa00'];
+    const notesLayer  = document.getElementById('notes');
+
+    function spawnNote() {
+      const el = document.createElement('div');
+      el.className = 'note';
+      el.textContent = noteSymbols[Math.floor(Math.random() * noteSymbols.length)];
+      el.style.left     = `${5 + Math.random() * 90}%`;
+      el.style.bottom   = '0';
+      el.style.fontSize = `${14 + Math.random() * 22}px`;
+      el.style.color    = noteColors[Math.floor(Math.random() * noteColors.length)];
+      const dur = 2.5 + Math.random() * 3;
+      el.style.animationDuration = `${dur}s`;
+      el.style.animationDelay   = `${Math.random() * 1.5}s`;
+      notesLayer.appendChild(el);
+      setTimeout(() => el.remove(), (dur + 2) * 1000);
+    }
+
+    // Initial burst then steady stream
+    for (let i = 0; i < 12; i++) setTimeout(spawnNote, i * 80);
+    setInterval(spawnNote, 350);
+  </script>
+</body>
+</html>
