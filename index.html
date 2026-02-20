@@ -6,8 +6,67 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
+    /* Dark theme (default) */
+    :root {
+      --bg: #0a0005;
+      --glow1: rgba(255, 120, 0, 0.07);
+      --glow2: rgba(220, 160, 0, 0.07);
+      --title-color: #ffd700;
+      --title-shadow-from: 0 0 10px #ff8c00, 0 0 20px #ff6600;
+      --title-shadow-to: 0 0 24px #ffd700, 0 0 50px #ff8c00, 0 0 80px #ff4400;
+      --subtitle-color: #ff9922;
+      --dog-color: #d4920f;
+      --dog-shadow: 0 0 8px #ff8c00, 0 0 18px #cc5500;
+      --floor-grad: linear-gradient(90deg, transparent, #ffd700, #ff8c00, #ffd700, transparent);
+      --floor-shadow: 0 0 10px #ff8c00;
+      --floor-shadow-bright: 0 0 35px #ffd700, 0 0 70px #ff6600;
+      --toggle-bg: #222;
+      --toggle-color: #ffd700;
+      --toggle-hover-bg: #333;
+    }
+
+    /* Light theme */
+    [data-theme="light"] {
+      --bg: #fdf8ef;
+      --glow1: rgba(255, 180, 50, 0.12);
+      --glow2: rgba(255, 200, 80, 0.12);
+      --title-color: #b8860b;
+      --title-shadow-from: 0 0 6px rgba(184, 134, 11, 0.3), 0 0 12px rgba(218, 165, 32, 0.2);
+      --title-shadow-to: 0 0 10px rgba(184, 134, 11, 0.4), 0 0 20px rgba(218, 165, 32, 0.3);
+      --subtitle-color: #c47400;
+      --dog-color: #8b6914;
+      --dog-shadow: 0 0 4px rgba(184, 134, 11, 0.25);
+      --floor-grad: linear-gradient(90deg, transparent, #daa520, #b8860b, #daa520, transparent);
+      --floor-shadow: 0 0 6px rgba(184, 134, 11, 0.3);
+      --floor-shadow-bright: 0 0 15px rgba(218, 165, 32, 0.4), 0 0 30px rgba(184, 134, 11, 0.2);
+      --toggle-bg: #f0e6d0;
+      --toggle-color: #8b6914;
+      --toggle-hover-bg: #e8dcc0;
+    }
+
+    /* Respect system preference */
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg: #fdf8ef;
+        --glow1: rgba(255, 180, 50, 0.12);
+        --glow2: rgba(255, 200, 80, 0.12);
+        --title-color: #b8860b;
+        --title-shadow-from: 0 0 6px rgba(184, 134, 11, 0.3), 0 0 12px rgba(218, 165, 32, 0.2);
+        --title-shadow-to: 0 0 10px rgba(184, 134, 11, 0.4), 0 0 20px rgba(218, 165, 32, 0.3);
+        --subtitle-color: #c47400;
+        --dog-color: #8b6914;
+        --dog-shadow: 0 0 4px rgba(184, 134, 11, 0.25);
+        --floor-grad: linear-gradient(90deg, transparent, #daa520, #b8860b, #daa520, transparent);
+        --floor-shadow: 0 0 6px rgba(184, 134, 11, 0.3);
+        --floor-shadow-bright: 0 0 15px rgba(218, 165, 32, 0.4), 0 0 30px rgba(184, 134, 11, 0.2);
+        --toggle-bg: #f0e6d0;
+        --toggle-color: #8b6914;
+        --toggle-hover-bg: #e8dcc0;
+      }
+    }
+
     body {
-      background: #0a0005;
+      background: var(--bg);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -16,6 +75,7 @@
       font-family: 'Courier New', monospace;
       overflow: hidden;
       position: relative;
+      transition: background 0.3s ease;
     }
 
     body::before {
@@ -23,8 +83,8 @@
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(ellipse at 20% 60%, rgba(255, 120, 0, 0.07) 0%, transparent 55%),
-        radial-gradient(ellipse at 80% 60%, rgba(220, 160, 0, 0.07) 0%, transparent 55%);
+        radial-gradient(ellipse at 20% 60%, var(--glow1) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 60%, var(--glow2) 0%, transparent 55%);
       animation: discoLights 2.5s ease-in-out infinite alternate;
       pointer-events: none;
     }
@@ -35,25 +95,26 @@
     }
 
     h1 {
-      color: #ffd700;
+      color: var(--title-color);
       font-size: 2.8em;
       letter-spacing: 6px;
-      text-shadow: 0 0 12px #ff8c00, 0 0 28px #ff6600, 0 0 50px #ff3300;
       animation: titleGlow 1.2s ease-in-out infinite alternate;
       margin-bottom: 8px;
+      transition: color 0.3s ease;
     }
 
     @keyframes titleGlow {
-      from { text-shadow: 0 0 10px #ff8c00, 0 0 20px #ff6600; }
-      to   { text-shadow: 0 0 24px #ffd700, 0 0 50px #ff8c00, 0 0 80px #ff4400; }
+      from { text-shadow: var(--title-shadow-from); }
+      to   { text-shadow: var(--title-shadow-to); }
     }
 
     .subtitle {
-      color: #ff9922;
+      color: var(--subtitle-color);
       font-size: 1em;
       letter-spacing: 10px;
       margin-bottom: 48px;
       animation: subtitlePulse 1.2s ease-in-out infinite;
+      transition: color 0.3s ease;
     }
 
     @keyframes subtitlePulse {
@@ -80,8 +141,9 @@
       white-space: pre;
       font-size: 15px;
       line-height: 1.35;
-      color: #d4920f;
-      text-shadow: 0 0 8px #ff8c00, 0 0 18px #cc5500;
+      color: var(--dog-color);
+      text-shadow: var(--dog-shadow);
+      transition: color 0.3s ease;
     }
 
     .paw { font-size: 1.1em; animation: pawPulse 0.6s ease-in-out infinite; }
@@ -115,12 +177,13 @@
       height: 4px;
       margin-top: 18px;
       border-radius: 2px;
-      background: linear-gradient(90deg, transparent, #ffd700, #ff8c00, #ffd700, transparent);
+      background: var(--floor-grad);
       animation: floorPulse 0.6s ease-in-out infinite;
+      transition: background 0.3s ease;
     }
     @keyframes floorPulse {
-      0%, 100% { box-shadow: 0 0 10px #ff8c00; opacity: 0.7; }
-      50%       { box-shadow: 0 0 35px #ffd700, 0 0 70px #ff6600; opacity: 1; }
+      0%, 100% { box-shadow: var(--floor-shadow); opacity: 0.7; }
+      50%       { box-shadow: var(--floor-shadow-bright); opacity: 1; }
     }
 
     .notes-layer {
@@ -140,9 +203,30 @@
       90%  { opacity: 0.85; }
       100% { transform: translateY(-90vh) rotate(360deg); opacity: 0; }
     }
+
+    .theme-toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 10;
+      background: var(--toggle-bg);
+      color: var(--toggle-color);
+      border: 2px solid var(--toggle-color);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    }
+    .theme-toggle:hover {
+      background: var(--toggle-hover-bg);
+    }
   </style>
 </head>
 <body>
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle light/dark mode">&#9728; Light</button>
+
   <h1>GOLDEN DISCO</h1>
   <div class="subtitle">&#9834; SHAKE YOUR PAWS &#9834;</div>
 
@@ -203,9 +287,45 @@
       });
     }, 220);
 
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const darkNoteColors  = ['#ffd700', '#ff9922', '#ffcc44', '#ffaa00'];
+    const lightNoteColors = ['#b8860b', '#c47400', '#a07000', '#8b6914'];
+
+    function getEffectiveTheme() {
+      const explicit = document.documentElement.getAttribute('data-theme');
+      if (explicit) return explicit;
+      return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+
+    function updateToggleLabel() {
+      const current = getEffectiveTheme();
+      if (current === 'light') {
+        themeToggle.innerHTML = '&#9790; Dark';
+      } else {
+        themeToggle.innerHTML = '&#9728; Light';
+      }
+    }
+
+    // Initialize theme from localStorage or system preference
+    (function initTheme() {
+      const saved = localStorage.getItem('theme');
+      if (saved) {
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+      updateToggleLabel();
+    })();
+
+    themeToggle.addEventListener('click', () => {
+      const current = getEffectiveTheme();
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      updateToggleLabel();
+    });
+
     // Floating music notes
     const noteSymbols = ['\u266A', '\u266B', '\u266C', '\u266D', '\uD83C\uDFB5', '\uD83C\uDFB6'];
-    const noteColors  = ['#ffd700', '#ff9922', '#ffcc44', '#ffaa00'];
     const notesLayer  = document.getElementById('notes');
 
     function spawnNote() {
@@ -215,6 +335,7 @@
       el.style.left     = `${5 + Math.random() * 90}%`;
       el.style.bottom   = '0';
       el.style.fontSize = `${14 + Math.random() * 22}px`;
+      const noteColors = getEffectiveTheme() === 'light' ? lightNoteColors : darkNoteColors;
       el.style.color    = noteColors[Math.floor(Math.random() * noteColors.length)];
       const dur = 2.5 + Math.random() * 3;
       el.style.animationDuration = `${dur}s`;
