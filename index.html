@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Dancing Golden Retrievers!</title>
+  <title>Dancing Golden Retrievers &amp; Cats!</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -24,6 +24,7 @@
       inset: 0;
       background:
         radial-gradient(ellipse at 20% 60%, rgba(255, 120, 0, 0.07) 0%, transparent 55%),
+        radial-gradient(ellipse at 50% 60%, rgba(168, 85, 247, 0.07) 0%, transparent 55%),
         radial-gradient(ellipse at 80% 60%, rgba(220, 160, 0, 0.07) 0%, transparent 55%);
       animation: discoLights 2.5s ease-in-out infinite alternate;
       pointer-events: none;
@@ -84,18 +85,40 @@
       text-shadow: 0 0 8px #ff8c00, 0 0 18px #cc5500;
     }
 
+    .cat-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cat {
+      white-space: pre;
+      font-size: 15px;
+      line-height: 1.35;
+      color: #c084fc;
+      text-shadow: 0 0 8px #a855f7, 0 0 18px #7c3aed;
+    }
+
     .paw { font-size: 1.1em; animation: pawPulse 0.6s ease-in-out infinite; }
     @keyframes pawPulse {
       0%, 100% { transform: scale(1); opacity: 0.6; }
       50%       { transform: scale(1.4); opacity: 1; }
     }
 
-    /* Five distinct dance animations */
+    /* Five distinct dance animations for dogs */
     .da { animation: danceA 0.6s ease-in-out infinite; }
     .db { animation: danceB 0.6s ease-in-out infinite 0.12s; }
     .dc { animation: danceC 0.6s ease-in-out infinite 0.24s; }
     .dd { animation: danceB 0.6s ease-in-out infinite 0.36s; }
     .de { animation: danceA 0.6s ease-in-out infinite 0.48s; }
+
+    /* Five distinct dance animations for cats */
+    .ca { animation: danceA 0.6s ease-in-out infinite 0.06s; }
+    .cb { animation: danceB 0.6s ease-in-out infinite 0.18s; }
+    .cc { animation: danceC 0.6s ease-in-out infinite 0.30s; }
+    .cd { animation: danceB 0.6s ease-in-out infinite 0.42s; }
+    .ce { animation: danceA 0.6s ease-in-out infinite 0.54s; }
 
     @keyframes danceA {
       0%, 100% { transform: translateY(0)   rotate(-5deg); }
@@ -111,7 +134,8 @@
     }
 
     .floor {
-      width: 700px;
+      width: 90vw;
+      max-width: 1200px;
       height: 4px;
       margin-top: 18px;
       border-radius: 2px;
@@ -144,7 +168,7 @@
 </head>
 <body>
   <h1>GOLDEN DISCO</h1>
-  <div class="subtitle">&#9834; SHAKE YOUR PAWS &#9834;</div>
+  <div class="subtitle">&#9834; SHAKE YOUR PAWS &amp; CLAWS &#9834;</div>
 
   <div class="notes-layer" id="notes"></div>
 
@@ -153,8 +177,8 @@
   <div class="floor"></div>
 
   <script>
-    // Two ASCII frames — cycle gives a simple dance-step illusion
-    const frames = [
+    // Two ASCII dog frames — cycle gives a simple dance-step illusion
+    const dogFrames = [
 `  / \\__
  (    @\\___
  /         O
@@ -170,42 +194,87 @@
 /    \\     `,
     ];
 
-    const danceClasses = ['da', 'db', 'dc', 'dd', 'de'];
+    // Two ASCII cat frames
+    const catFrames = [
+` /\\_/\\
+( o.o )
+ > ^ <
+ /| |\\
+(_| |_)`,
+
+` /\\_/\\
+( ^.^ )
+ > ~ <
+  / \\
+ (_/ \\_)`,
+    ];
+
+    const dogDanceClasses = ['da', 'db', 'dc', 'dd', 'de'];
+    const catDanceClasses = ['ca', 'cb', 'cc', 'cd', 'ce'];
     const numDogs = 5;
+    const numCats = 5;
     const stage = document.getElementById('stage');
     const dogEls = [];
+    const catEls = [];
 
-    for (let i = 0; i < numDogs; i++) {
-      const wrapper = document.createElement('div');
-      wrapper.className = 'dog-wrapper';
+    // Interleave dogs and cats on the stage
+    for (let i = 0; i < numDogs + numCats; i++) {
+      if (i % 2 === 0) {
+        // Add a dog
+        const di = Math.floor(i / 2);
+        const wrapper = document.createElement('div');
+        wrapper.className = 'dog-wrapper';
 
-      const pre = document.createElement('pre');
-      pre.className = `dog ${danceClasses[i]}`;
-      pre.textContent = frames[0];
+        const pre = document.createElement('pre');
+        pre.className = `dog ${dogDanceClasses[di]}`;
+        pre.textContent = dogFrames[0];
 
-      const paw = document.createElement('div');
-      paw.className = 'paw';
-      paw.textContent = '\uD83D\uDC3E';
-      paw.style.animationDelay = `${i * 0.12}s`;
+        const paw = document.createElement('div');
+        paw.className = 'paw';
+        paw.textContent = '\uD83D\uDC3E';
+        paw.style.animationDelay = `${di * 0.12}s`;
 
-      wrapper.appendChild(pre);
-      wrapper.appendChild(paw);
-      stage.appendChild(wrapper);
-      dogEls.push(pre);
+        wrapper.appendChild(pre);
+        wrapper.appendChild(paw);
+        stage.appendChild(wrapper);
+        dogEls.push(pre);
+      } else {
+        // Add a cat
+        const ci = Math.floor(i / 2);
+        const wrapper = document.createElement('div');
+        wrapper.className = 'cat-wrapper';
+
+        const pre = document.createElement('pre');
+        pre.className = `cat ${catDanceClasses[ci]}`;
+        pre.textContent = catFrames[0];
+
+        const paw = document.createElement('div');
+        paw.className = 'paw';
+        paw.textContent = '\uD83D\uDC31';
+        paw.style.animationDelay = `${ci * 0.12 + 0.06}s`;
+
+        wrapper.appendChild(pre);
+        wrapper.appendChild(paw);
+        stage.appendChild(wrapper);
+        catEls.push(pre);
+      }
     }
 
-    // Cycle frames — each dog is offset by one frame so they look syncopated
+    // Cycle frames — each animal is offset by one frame so they look syncopated
     let tick = 0;
     setInterval(() => {
       tick++;
       dogEls.forEach((el, i) => {
-        el.textContent = frames[(tick + i) % frames.length];
+        el.textContent = dogFrames[(tick + i) % dogFrames.length];
+      });
+      catEls.forEach((el, i) => {
+        el.textContent = catFrames[(tick + i) % catFrames.length];
       });
     }, 220);
 
     // Floating music notes
     const noteSymbols = ['\u266A', '\u266B', '\u266C', '\u266D', '\uD83C\uDFB5', '\uD83C\uDFB6'];
-    const noteColors  = ['#ffd700', '#ff9922', '#ffcc44', '#ffaa00'];
+    const noteColors  = ['#ffd700', '#ff9922', '#ffcc44', '#ffaa00', '#c084fc', '#a855f7'];
     const notesLayer  = document.getElementById('notes');
 
     function spawnNote() {
